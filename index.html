@@ -87,7 +87,7 @@ $('copySms').addEventListener('click',async()=>{
 $('openSms').addEventListener('click',()=>{
  if(!current || !current.phone || smsComposerOpened)return;
  const phone=current.phone.replace(/[^+0-9]/g,'');
- if(!/^\\+?[0-9]{7,15}$/.test(phone)){
+ if(!/^\+?[0-9]{7,15}$/.test(phone)){
   $('copyHint').textContent='Проверь номер: используй международный формат, например +79990000000.';
   return;
  }
