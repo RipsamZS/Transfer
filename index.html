@@ -48,7 +48,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing
 </div>
 <div class="receipt-foot">Не является банковским документом, квитанцией или подтверждением перевода. Средства не зачислялись.</div>
 </div>
-<div class="sms"><div class="sms-title">ПРИМЕР ТЕСТОВОГО SMS · НЕ ОТПРАВЛЯЕТСЯ</div><p id="smsText">DEMO: это пример уведомления. Реального зачисления средств не было.</p></div>
+<div class="sms"><div class="sms-title">НЕЙТРАЛЬНЫЙ ТЕКСТ ДЛЯ ПРАНКА · НЕ ОТПРАВЛЯЕТСЯ САЙТОМ</div><p id="smsText">DEMO: это пример шуточного сообщения. Оно не отправлено.</p><button class="btn secondary" id="copySms" type="button" disabled>Скопировать текст один раз</button><div class="hint" id="copyHint">Копирование только в буфер обмена этого устройства. Сайт не отправляет SMS.</div></div>
 <p class="empty" id="emptyHint">Заполни форму, чтобы обновить демонстрационный макет.</p>
 </section>
 </div>
@@ -57,6 +57,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px;letter-spacing
 <script>
 const $ = id => document.getElementById(id);
 let current = null;
+let smsCopied = false;
 function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatAmount(value){return new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(value);}
 $('demoForm').addEventListener('submit',e=>{
@@ -67,9 +68,21 @@ $('demoForm').addEventListener('submit',e=>{
  current={name,amount,currency,date:now.toLocaleString('ru-RU'),id,phone:$('phone').value.trim()};
  $('previewName').textContent=name;$('previewAmount').innerHTML=formatAmount(amount)+' <span class="currency">'+safeText(currency)+'</span>';
  $('previewDate').textContent=current.date;$('previewId').textContent=id;
- $('smsText').textContent='DEMO: это тестовый пример уведомления для '+name+'. Сумма в макете: '+formatAmount(amount)+' '+currency+'. Реального зачисления не было; сообщение не отправлено.';
+ $('smsText').textContent='Это шуточное сообщение от Transfer Studio 😄 Никакого перевода не было — это просто пранк.';
+ $('copySms').disabled=smsCopied;
+ $('copySms').textContent=smsCopied?'Текст уже скопирован':'Скопировать текст один раз';
  $('emptyHint').textContent=current.phone?'Номер '+current.phone+' указан только для демонстрации и не используется.':'Макет обновлён. Никаких сообщений не отправлено.';
  $('download').disabled=false;
+});
+$('copySms').addEventListener('click',async()=>{
+ if(smsCopied)return;
+ try{
+  await navigator.clipboard.writeText($('smsText').textContent);
+  smsCopied=true;
+  $('copySms').disabled=true;
+  $('copySms').textContent='Текст уже скопирован';
+  $('copyHint').textContent='Скопировано один раз. Сайт не отправляет SMS; при желании отправь текст вручную и только тому, кто не против таких шуток.';
+ }catch(err){$('copyHint').textContent='Копирование недоступно. Выдели текст вручную; сайт ничего не отправляет.';}
 });
 $('download').addEventListener('click',()=>{
  if(!current)return;
