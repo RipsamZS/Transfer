@@ -93,13 +93,10 @@ $('openSms').addEventListener('click',()=>{
  }
  const body='DEMO от Transfer Studio: это шуточное тестовое сообщение. Никакого перевода не было и деньги не зачислялись.';
  const href='sms:'+phone+'?body='+encodeURIComponent(body);
- const link=document.createElement('a');
- link.href=href;
- link.style.display='none';
- document.body.appendChild(link);
- link.click();
- link.remove();
- $('copyHint').textContent='Если приложение SMS не открылось, скопируй текст выше и открой приложение «Сообщения» вручную. Отправка не выполняется сайтом.';
+ // В Chrome на Android надёжнее передавать SMS-ссылку напрямую
+ // из обработчика пользовательского нажатия, а не через скрытую ссылку.
+ $('copyHint').textContent='Открываем приложение SMS… Если оно не откроется, скопируй текст выше и открой «Сообщения» вручную.';
+ window.location.href=href;
 });
 $('download').addEventListener('click',()=>{
  if(!current)return;
