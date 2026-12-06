@@ -85,17 +85,21 @@ $('copySms').addEventListener('click',async()=>{
  }catch(err){$('copyHint').textContent='Копирование недоступно. Выдели текст вручную; сайт ничего не отправляет.';}
 });
 $('openSms').addEventListener('click',()=>{
- if(!current || !current.phone || smsComposerOpened)return;
+ if(!current || !current.phone)return;
  const phone=current.phone.replace(/[^+0-9]/g,'');
  if(!/^\+?[0-9]{7,15}$/.test(phone)){
   $('copyHint').textContent='Проверь номер: используй международный формат, например +79990000000.';
   return;
  }
  const body='DEMO от Transfer Studio: это шуточное тестовое сообщение. Никакого перевода не было и деньги не зачислялись.';
- smsComposerOpened=true;
- $('openSms').disabled=true;
- $('copyHint').textContent='Открылось приложение SMS. Перед отправкой проверь номер и убедись, что получатель согласен.';
- window.location.href='sms:'+phone+'?body='+encodeURIComponent(body);
+ const href='sms:'+phone+'?body='+encodeURIComponent(body);
+ const link=document.createElement('a');
+ link.href=href;
+ link.style.display='none';
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ $('copyHint').textContent='Если приложение SMS не открылось, скопируй текст выше и открой приложение «Сообщения» вручную. Отправка не выполняется сайтом.';
 });
 $('download').addEventListener('click',()=>{
  if(!current)return;
